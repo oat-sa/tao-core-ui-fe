@@ -658,6 +658,13 @@ const dataTable = {
                             self._filter($elt, $filter);
                         }
                     });
+
+                    $filterInput.off('input').on('input', function () {
+                        const tableOptions = $elt.data(dataNs);
+                        if (!$(this).val() && tableOptions.filterquery) {
+                            self._filter($elt, $filter);
+                        }
+                    });
                 }
             });
         }
