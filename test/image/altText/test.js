@@ -1,0 +1,73 @@
+define(['jquery', 'ui/image/ImgStateActive/initHelper'], function ($, initHelper) {
+    'use strict';
+
+    QUnit.module('Image picker alternative text');
+
+    ['input', 'textarea'].forEach(function (control) {
+        QUnit.test(`${control} receives metadata and preserves replacement confirmation`, function (assert) {
+            const originalResourceMgr = $.fn.resourcemgr;
+            const originalModal = $.fn.modal;
+            const attributes = { src: 'original.png', alt: '' };
+            const image = {
+                is: name => name === 'img',
+                attr: function (name, value) {
+                    if (arguments.length > 1) {
+                        attributes[name] = value;
+                    }
+                    return attributes[name];
+                }
+            };
+            const $form = $('<div><input name="src" value="original.png">' +
+                `<${control} name="alt"></${control}>` +
+                '<button data-role="upload-trigger"></button>' +
+                '<div class="change-alt-modal-feedback"><p class="alt-text"></p>' +
+                '<button class="save"></button><button class="cancel"></button></div></div>')
+                .appendTo('#qunit-fixture');
+            const $alt = $form.find('[name=alt]');
+            let picker;
+            let changes = 0;
+            let confirmations = 0;
+            $.fn.resourcemgr = function (options) {
+                picker = options;
+                return this;
+            };
+            $.fn.modal = function (options) {
+                if (typeof options === 'object') {
+                    confirmations++;
+                }
+                return this;
+            };
+            $alt.on('change', () => changes++);
+            try {
+                initHelper.initUpload({
+                    $form,
+                    $original: $('<img>'),
+                    element: image,
+                    options: { mediaManager: {} },
+                    getAssetManager: () => ({ resolve: value => value })
+                });
+                $form.find('[data-role=upload-trigger]').trigger('click');
+                picker.select(null, [{ file: 'first.png', alt: 'Metadata < & 🌍' }]);
+                assert.strictEqual($alt.val(), 'Metadata < & 🌍', 'Empty field receives metadata');
+                assert.strictEqual(attributes.alt, $alt.val(), 'Model receives the same text');
+                assert.strictEqual(changes, 1, 'Selection notifies form bindings');
+                picker.select(null, [{ file: 'second.png', alt: 'Replacement' }]);
+                assert.strictEqual(confirmations, 1, 'Existing text requires confirmation');
+                $form.find('.cancel').trigger('click');
+                assert.strictEqual($alt.val(), 'Metadata < & 🌍', 'No keeps the text');
+                assert.strictEqual(attributes.src, 'second.png', 'No still keeps the selected image');
+                picker.select(null, [{ file: 'third.png', alt: 'Replacement' }]);
+                $form.find('.save').trigger('click');
+                assert.strictEqual($alt.val(), 'Replacement', 'Yes replaces the text');
+                assert.strictEqual(attributes.alt, 'Replacement', 'Yes updates the model');
+                assert.strictEqual(changes, 2, 'Replacement notifies form bindings');
+                $alt.val('');
+                picker.select(null, [{ file: 'new-image.png', alt: '' }]);
+                assert.ok($alt.val(), 'Cleared text can receive the filename fallback');
+            } finally {
+                $.fn.resourcemgr = originalResourceMgr;
+                $.fn.modal = originalModal;
+            }
+        });
+    });
+});
