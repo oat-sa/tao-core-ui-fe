@@ -659,12 +659,14 @@ const dataTable = {
                         }
                     });
 
-                    $filterInput.off('input').on('input', function () {
-                        const tableOptions = $elt.data(dataNs);
-                        if (!$(this).val() && tableOptions.filterquery) {
-                            self._filter($elt, $filter);
-                        }
-                    });
+                    if ((options.filterStrategy || 'single') === 'single') {
+                        $filterInput.off('input').on('input', function () {
+                            const tableOptions = $elt.data(dataNs);
+                            if (!$(this).val() && tableOptions.filterquery) {
+                                self._filter($elt, $filter);
+                            }
+                        });
+                    }
                 }
             });
         }
@@ -718,7 +720,39 @@ const dataTable = {
 
         updateHeaderStatus(options, $rendering, dataset);
 
+        // keep what the user typed into a filter while the request was in flight
+        const liveFilters = _.map($('.filter', $elt), filter => {
+            const $input = $('select, input', filter);
+
+            return {
+                column: $(filter).data('column'),
+                value: $input.val(),
+                focused: $input.is(':focus')
+            };
+        });
+
         $elt.html($rendering);
+
+        _.forEach(liveFilters, liveFilter => {
+            if (!liveFilter.value && !liveFilter.focused) {
+                return;
+            }
+
+            const $filter = $rendering.find('.filter').filter(function () {
+                return $(this).data('column') === liveFilter.column;
+            });
+            const $input = $('select, input', $filter);
+
+            if (!$input.length) {
+                return;
+            }
+            if (liveFilter.value && $input.val() !== liveFilter.value) {
+                $input.val(liveFilter.value);
+            }
+            if (liveFilter.focused) {
+                $input.trigger('focus');
+            }
+        });
 
         // if the filter is enabled and a value is present, set the focus on the input field
         if (options.filter && options.filterquery) {
