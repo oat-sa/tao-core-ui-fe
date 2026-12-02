@@ -41,7 +41,7 @@ export const initUpload = function (widget) {
     const { img, $img } = getImage(widget);
     const $uploadTrigger = $form.find('[data-role="upload-trigger"]');
     const $src = $form.find('input[name=src]');
-    const $alt = $form.find('input[name=alt]');
+    const $alt = $form.find('input[name=alt], textarea[name=alt]');
 
     const commitSrc = function (srcValue) {
         $src.val(srcValue);
@@ -172,4 +172,3 @@ export default function initAll(widget, mediaEditor, options) {
     initMediaEditor(widget, mediaEditor, options);
     initUpload(widget);
 }
-
