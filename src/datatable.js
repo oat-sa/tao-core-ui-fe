@@ -733,6 +733,7 @@ const dataTable = {
 
         $elt.html($rendering);
 
+        let focusRestored = false;
         _.forEach(liveFilters, liveFilter => {
             if (!liveFilter.value && !liveFilter.focused) {
                 return;
@@ -751,11 +752,12 @@ const dataTable = {
             }
             if (liveFilter.focused) {
                 $input.trigger('focus');
+                focusRestored = true;
             }
         });
 
         // if the filter is enabled and a value is present, set the focus on the input field
-        if (options.filter && options.filterquery) {
+        if (!focusRestored && options.filter && options.filterquery) {
             $rendering.find('[name=filter].focused').focus();
         }
 
