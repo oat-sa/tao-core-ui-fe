@@ -470,6 +470,46 @@ define([
         }
     });
 
+    QUnit.test('native select event does not close the dialog', function (assert) {
+        const ready = assert.async();
+        assert.expect(4);
+        const file = { file: 'asset://cat', type: 'image/png' };
+        let closeCount = 0;
+
+        const $launcher = $('#launcher');
+        $launcher.on('close.resourcemgr', function () {
+            closeCount += 1;
+        });
+
+        $launcher.on('create.resourcemgr', function () {
+            const $modal = $('#outside-container .resourcemgr');
+            const started = Date.now();
+            (function poll() {
+                if ($modal.hasClass('opened')) {
+                    $modal.find('.asset-search-input')[0].dispatchEvent(new Event('select', { bubbles: true }));
+
+                    assert.ok($modal.hasClass('opened'), 'dialog stays open after a native select event');
+                    assert.notEqual($modal.css('display'), 'none', 'dialog is still displayed');
+                    assert.equal(closeCount, 0, 'close.resourcemgr is not fired by a native select event');
+
+                    $modal.trigger('select.resourcemgr', [[file]]);
+
+                    assert.equal(closeCount, 1, 'a real asset pick still fires close.resourcemgr');
+                    ready();
+                    return;
+                }
+                if (Date.now() - started > 2000) {
+                    assert.ok(false, 'dialog did not open within 2000ms');
+                    ready();
+                    return;
+                }
+                window.setTimeout(poll, 20);
+            })();
+        });
+
+        createManager({ open: true, initialPath: '/images' });
+    });
+
     QUnit.test('split browse requests tree and list parts', function (assert) {
         const ready = assert.async();
         assert.expect(3);
