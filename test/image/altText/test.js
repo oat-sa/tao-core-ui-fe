@@ -63,7 +63,11 @@ define(['jquery', 'ui/image/ImgStateActive/initHelper'], function ($, initHelper
                 assert.strictEqual(changes, 2, 'Replacement notifies form bindings');
                 $alt.val('');
                 picker.select(null, [{ file: 'new-image.png', alt: '' }]);
-                assert.ok($alt.val(), 'Cleared text can receive the filename fallback');
+                assert.strictEqual($alt.val(), '', 'No filename fallback hides the empty-field placeholder');
+                assert.strictEqual(attributes.alt, '', 'The image alternative remains empty');
+                picker.select(null, [{ file: 'another-image.png' }]);
+                assert.strictEqual($alt.val(), '', 'Missing metadata also leaves the field empty');
+                assert.strictEqual(attributes.alt, '', 'Missing metadata leaves the model alternative empty');
             } finally {
                 $.fn.resourcemgr = originalResourceMgr;
                 $.fn.modal = originalModal;

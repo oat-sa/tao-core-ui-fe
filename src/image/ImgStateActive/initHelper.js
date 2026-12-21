@@ -20,7 +20,6 @@ import $ from 'jquery';
 import _ from 'lodash';
 import __ from 'i18n';
 import initMediaEditor from './initMediaEditor';
-import extractLabel from './extractLabel';
 import { getImage } from './helper';
 
 export const initAdvanced = function (widget) {
@@ -102,15 +101,12 @@ export const initUpload = function (widget) {
                 }
 
                 file = files[0].file;
-                alt = files[0].alt;
+                alt = files[0].alt || '';
 
                 // Apply the new file immediately; alt confirm only decides alt text.
                 commitSrc(file);
 
                 if ($.trim($alt.val()) === '') {
-                    if (alt === '') {
-                        alt = extractLabel(file);
-                    }
                     if (img) {
                         img.attr('alt', alt);
                     }
