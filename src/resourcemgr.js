@@ -206,6 +206,9 @@ var resourceMgr = {
 
         //rethrow some events
         $target.on('select.' + ns, function(e, files) {
+            if (!files || !files.length) {
+                return;
+            }
             that._close($elt);
             $elt.trigger(e, [files]);
         });
