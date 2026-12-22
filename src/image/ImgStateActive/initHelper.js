@@ -41,7 +41,7 @@ export const initUpload = function (widget) {
     const { img, $img } = getImage(widget);
     const $uploadTrigger = $form.find('[data-role="upload-trigger"]');
     const $src = $form.find('input[name=src]');
-    const $alt = $form.find('input[name=alt]');
+    const $alt = $form.find('input[name=alt], textarea[name=alt]');
 
     const commitSrc = function (srcValue) {
         $src.val(srcValue);
@@ -102,15 +102,15 @@ export const initUpload = function (widget) {
                 }
 
                 file = files[0].file;
-                alt = files[0].alt;
+                alt = files[0].alt || '';
+                if (alt === '' && $alt.is('input')) {
+                    alt = extractLabel(file);
+                }
 
                 // Apply the new file immediately; alt confirm only decides alt text.
                 commitSrc(file);
 
                 if ($.trim($alt.val()) === '') {
-                    if (alt === '') {
-                        alt = extractLabel(file);
-                    }
                     if (img) {
                         img.attr('alt', alt);
                     }
@@ -172,4 +172,3 @@ export default function initAll(widget, mediaEditor, options) {
     initMediaEditor(widget, mediaEditor, options);
     initUpload(widget);
 }
-
