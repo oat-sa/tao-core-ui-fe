@@ -61,6 +61,19 @@ define(['jquery', 'ui/image/ImgStateActive/initHelper'], function ($, initHelper
                 assert.strictEqual($alt.val(), 'Replacement', 'Yes replaces the text');
                 assert.strictEqual(attributes.alt, 'Replacement', 'Yes updates the model');
                 assert.strictEqual(changes, 2, 'Replacement notifies form bindings');
+                const replacementFile = { file: 'replacement-image.png', alt: '' };
+                const expectedReplacement = control === 'input' ? 'replacement image' : '';
+                picker.select(null, [replacementFile]);
+                assert.ok(
+                    $form.find('.alt-text').text().includes(`"${expectedReplacement}"`),
+                    'Confirmation offers the control-specific alternative'
+                );
+                $form.find('.cancel').trigger('click');
+                assert.strictEqual($alt.val(), 'Replacement', 'Cancel preserves existing text with missing metadata');
+                picker.select(null, [replacementFile]);
+                $form.find('.save').trigger('click');
+                assert.strictEqual($alt.val(), expectedReplacement, 'Save applies the control-specific alternative');
+                assert.strictEqual(attributes.alt, expectedReplacement, 'Save applies the same alternative to the model');
                 $alt.val('');
                 picker.select(null, [{ file: 'new-image.png', alt: '' }]);
                 const expectedAlt = control === 'input' ? 'new image' : '';

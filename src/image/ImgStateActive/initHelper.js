@@ -103,14 +103,14 @@ export const initUpload = function (widget) {
 
                 file = files[0].file;
                 alt = files[0].alt || '';
+                if (alt === '' && $alt.is('input')) {
+                    alt = extractLabel(file);
+                }
 
                 // Apply the new file immediately; alt confirm only decides alt text.
                 commitSrc(file);
 
                 if ($.trim($alt.val()) === '') {
-                    if (alt === '' && $alt.is('input')) {
-                        alt = extractLabel(file);
-                    }
                     if (img) {
                         img.attr('alt', alt);
                     }
