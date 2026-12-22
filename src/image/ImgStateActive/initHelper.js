@@ -20,6 +20,7 @@ import $ from 'jquery';
 import _ from 'lodash';
 import __ from 'i18n';
 import initMediaEditor from './initMediaEditor';
+import extractLabel from './extractLabel';
 import { getImage } from './helper';
 
 export const initAdvanced = function (widget) {
@@ -107,6 +108,9 @@ export const initUpload = function (widget) {
                 commitSrc(file);
 
                 if ($.trim($alt.val()) === '') {
+                    if (alt === '' && $alt.is('input')) {
+                        alt = extractLabel(file);
+                    }
                     if (img) {
                         img.attr('alt', alt);
                     }
